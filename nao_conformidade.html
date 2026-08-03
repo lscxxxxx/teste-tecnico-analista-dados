@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Não Conformidade</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Todas as cores usadas no arquivo estão centralizadas aqui,
+           sem nenhum valor hexadecimal solto no restante do CSS. */
+        :root {
+            --cor-fundo: #EDEFEF;
+            --cor-branco: #FFFFFF;
+            --cor-texto: #1F2933;
+            --cor-texto-suave: #5B6572;
+            --cor-borda: #D3D8DD;
+            --cor-primaria: #2B6CB0;
+            --cor-primaria-escura: #1F5290;
+            --cor-baixa: #2F855A;
+            --cor-media: #B7791F;
+            --cor-alta: #C53030;
+            --cor-alta-fundo: #FDECEC;
+            --cor-input-fundo: #FAFBFC;
+            --cor-hover-linha: #F5F7F8;
+            --sombra-cartao: 0 4px 12px rgba(31, 41, 51, 0.08), 0 1px 3px rgba(31, 41, 51, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--cor-primaria);
+            padding-left: 0.75rem;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.85rem;
+            color: var(--cor-texto-suave);
+        }
+
+        /* Formulário sempre acima da lista de registros, em qualquer
+           tamanho de tela (requisito do enunciado). */
+        .layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .cartao {
+            background-color: var(--cor-branco);
+            border: 1px solid var(--cor-borda);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--sombra-cartao);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Cada campo é contornado por uma borda, com o rótulo (label)
+           sobreposto sobre a borda superior -- mesmo efeito visual que
+           um <legend> produz nativamente dentro de um <fieldset>. */
+        .campo {
+            position: relative;
+            border: 1px solid var(--cor-borda);
+            border-radius: 6px;
+            padding: 1.1rem 0.75rem 0.75rem;
+        }
+
+        .campo>label {
+            position: absolute;
+            top: -0.6rem;
+            left: 0.6rem;
+            background-color: var(--cor-branco);
+            padding: 0 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--cor-texto-suave);
+        }
+
+        /* Classe utilitária de visibilidade, controlada via JavaScript
+           (classList.add/remove) */
+        .oculto {
+            display: none;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.6rem;
+            border: 1px solid var(--cor-borda);
+            border-radius: 5px;
+            background-color: var(--cor-input-fundo);
+            color: var(--cor-texto);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* :focus-visible só aplica o destaque quando o campo é alcançado
+           via teclado (Tab), não em cliques comuns de mouse. */
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--cor-primaria);
+            outline-offset: 1px;
+        }
+
+        fieldset.campo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        legend {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--cor-texto-suave);
+            padding: 0 0.4rem;
+        }
+
+        /* Opções de gravidade lado a lado, dentro do fieldset. */
+        .opcoes-gravidade {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .opcoes-gravidade label {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 400;
+            font-size: 0.95rem;
+            color: var(--cor-texto);
+        }
+
+        input[type="radio"] {
+            accent-color: var(--cor-primaria);
+        }
+
+        #btnRegistrar {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--cor-branco);
+            background-color: var(--cor-primaria);
+            border: none;
+            border-radius: 5px;
+            padding: 0.7rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        #btnRegistrar:hover {
+            background-color: var(--cor-primaria-escura);
+        }
+
+        /* Estado de campo inválido: acionado via JavaScript na validação.
+           O JS só alterna esta classe; toda a aparência do erro
+           (borda, fundo, mensagem) fica centralizada aqui no CSS. */
+        .campo.invalido {
+            border-color: var(--cor-alta);
+        }
+
+        .campo.invalido input,
+        .campo.invalido select,
+        .campo.invalido textarea {
+            border-color: var(--cor-alta);
+            background-color: var(--cor-alta-fundo);
+        }
+
+        .mensagem-erro {
+            font-size: 0.78rem;
+            color: var(--cor-alta);
+            display: none;
+            margin-top: 0.3rem;
+        }
+
+        .campo.invalido .mensagem-erro {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        thead {
+            background-color: var(--cor-texto);
+        }
+
+        th {
+            color: var(--cor-branco);
+            text-align: left;
+            padding: 0.5rem 0.6rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 0.5rem 0.6rem;
+            border-bottom: 1px solid var(--cor-borda);
+        }
+
+        tbody tr:hover {
+            background-color: var(--cor-hover-linha);
+        }
+
+        /* Destaque visual para gravidade Alta (requisito do enunciado). */
+        tr.gravidade-alta {
+            background-color: var(--cor-alta-fundo);
+            border-left: 4px solid var(--cor-alta);
+        }
+
+        .selo-gravidade {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            color: var(--cor-branco);
+        }
+
+        .selo-baixa {
+            background-color: var(--cor-baixa);
+        }
+
+        .selo-media {
+            background-color: var(--cor-media);
+        }
+
+        .selo-alta {
+            background-color: var(--cor-alta);
+        }
+
+        /* Linha de estado vazio, exibida até o primeiro registro ser
+           adicionado (funcionalidade extra, não exigida no enunciado). */
+        #linhaVazia td {
+            text-align: center;
+            font-style: italic;
+            color: var(--cor-texto-suave);
+            padding: 1.5rem 0.6rem;
+        }
+
+        /* Linha adicional abaixo de cada registro, contendo a descrição
+           completa e o nome do fornecedor quando aplicável (funcionalidade
+           extra: evita que a descrição, potencialmente longa, comprometa
+           a largura das colunas principais da tabela). */
+        tr.linha-detalhe td {
+            background-color: var(--cor-input-fundo);
+            color: var(--cor-texto-suave);
+            font-size: 0.85rem;
+        }
+
+        tr.linha-detalhe p+p {
+            margin-top: 0.3rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Cadastro de Não Conformidades</h1>
+
+        <div class="layout">
+            <div class="cartao">
+                <form id="formNaoConformidade">
+                    <div class="campo">
+                        <label for="titulo">Título</label>
+                        <input type="text" id="titulo" name="titulo" placeholder="Ex: Vazamento de óleo na prensa 2">
+                        <span class="mensagem-erro">Informe o título.</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="origem">Origem</label>
+                        <select id="origem" name="origem">
+                            <option value="">Selecione a origem...</option>
+                            <option value="fornecedor">Fornecedor</option>
+                            <option value="cliente">Cliente</option>
+                            <option value="interno">Interno</option>
+                        </select>
+                        <span class="mensagem-erro">Selecione a origem.</span>
+                    </div>
+
+                    <!-- Campo condicional (requisito do enunciado): exibido
+                         apenas quando a Origem selecionada é Fornecedor. -->
+                    <div class="campo oculto" id="campoFornecedor">
+                        <label for="nomeFornecedor">Nome do fornecedor</label>
+                        <input type="text" id="nomeFornecedor" name="nomeFornecedor" placeholder="Ex: Aços Ltda">
+                        <span class="mensagem-erro">Informe o nome do fornecedor.</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao"
+                            placeholder="Descreva o que foi observado, onde e quando."></textarea>
+                        <span class="mensagem-erro">Informe a descrição.</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="data">Data</label>
+                        <input type="date" id="data" name="data">
+                        <span class="mensagem-erro">Informe a data.</span>
+                    </div>
+
+                    <fieldset class="campo">
+                        <legend>Gravidade</legend>
+
+                        <div class="opcoes-gravidade">
+                            <label for="baixa">
+                                <input type="radio" id="baixa" name="gravidade" value="Baixa">
+                                Baixa
+                            </label>
+                            <label for="media">
+                                <input type="radio" id="media" name="gravidade" value="Média">
+                                Média
+                            </label>
+                            <label for="alta">
+                                <input type="radio" id="alta" name="gravidade" value="Alta">
+                                Alta
+                            </label>
+                        </div>
+                        <span class="mensagem-erro">Selecione a gravidade.</span>
+                    </fieldset>
+
+                    <button type="button" id="btnRegistrar">Registrar</button>
+                </form>
+            </div>
+
+            <div class="cartao">
+                <section id="listNaoConformidades">
+                    <h2>Não conformidades registradas</h2>
+
+                    <!-- A tabela tem 4 colunas (Título, Origem, Data,
+                         Gravidade). Descrição e Nome do Fornecedor não têm
+                         coluna própria: são exibidos em uma linha extra
+                         abaixo de cada registro (ver criarLinhaTabela no
+                         script) -- decisão extra ao enunciado, tomada para
+                         não estourar a largura da tabela com um texto de
+                         tamanho variável. -->
+                    <table id="tableNaoConformidades">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Origem</th>
+                                <th>Data</th>
+                                <th>Gravidade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dadosTabela">
+                            <!-- Estado vazio (extra ao enunciado): removido
+                                 pelo JS assim que o primeiro registro entra. -->
+                            <tr id="linhaVazia">
+                                <td colspan="4">Nenhuma não conformidade registrada ainda.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================================
+        // REFERÊNCIAS AOS ELEMENTOS DO DOM
+        // ==========================================================
+        const form = document.getElementById('formNaoConformidade');
+        const btnRegistrar = document.getElementById('btnRegistrar');
+
+        const campoTitulo = document.getElementById('titulo');
+        const campoOrigem = document.getElementById('origem');
+        const campoFornecedor = document.getElementById('campoFornecedor');
+        const inputNomeFornecedor = document.getElementById('nomeFornecedor');
+        const campoDescricao = document.getElementById('descricao');
+        const campoData = document.getElementById('data');
+
+        // ==========================================================
+        // CAMPO CONDICIONAL (requisito do enunciado)
+        // Exibe o campo "Nome do Fornecedor" apenas quando a Origem for
+        // Fornecedor. Ao trocar para outra origem, o campo é escondido
+        // e seu valor é apagado, para não enviar um dado que não deveria
+        // mais fazer parte do registro.
+        // ==========================================================
+        campoOrigem.addEventListener('change', function () {
+            if (campoOrigem.value === 'fornecedor') {
+                campoFornecedor.classList.remove('oculto');
+            } else {
+                campoFornecedor.classList.add('oculto');
+                inputNomeFornecedor.value = '';
+            }
+        });
+
+        // ==========================================================
+        // VALIDAÇÃO (requisito do enunciado)
+        // Ao clicar em Registrar, nenhum campo pode estar vazio. Campos
+        // vazios recebem a classe "invalido", que o CSS usa para exibir
+        // a borda vermelha e a mensagem de erro correspondente.
+        // ==========================================================
+
+        // Valida um input de texto/select/textarea/date. input.closest
+        // localiza a div .campo mais próxima, subindo a partir do próprio
+        // input -- permite reaproveitar esta função para vários campos.
+        function validarCampoTexto(input) {
+            const divCampo = input.closest('.campo');
+            const valorPreenchido = input.value.trim() !== '';
+
+            if (valorPreenchido) {
+                divCampo.classList.remove('invalido');
+            } else {
+                divCampo.classList.add('invalido');
+            }
+
+            return valorPreenchido;
+        }
+
+        // Gravidade é validada separadamente por ser um grupo de radios,
+        // não um input único: é preciso checar se algum deles está marcado.
+        function validarGravidade() {
+            const radios = document.querySelectorAll('input[name="gravidade"]');
+            const divCampo = document.querySelector('fieldset.campo');
+            const algumMarcado = Array.from(radios).some(radio => radio.checked);
+
+            if (algumMarcado) {
+                divCampo.classList.remove('invalido');
+            } else {
+                divCampo.classList.add('invalido');
+            }
+
+            return algumMarcado;
+        }
+
+        // Executa todas as validações de uma vez, para que todos os campos
+        // inválidos sejam sinalizados juntos em um único clique no botão.
+        function validarFormulario() {
+            const tituloValido = validarCampoTexto(campoTitulo);
+            const origemValida = validarCampoTexto(campoOrigem);
+            const descricaoValida = validarCampoTexto(campoDescricao);
+            const dataValida = validarCampoTexto(campoData);
+            const gravidadeValida = validarGravidade();
+
+            // Nome do fornecedor só é obrigatório quando o campo está visível
+            let fornecedorValido = true;
+            if (!campoFornecedor.classList.contains('oculto')) {
+                fornecedorValido = validarCampoTexto(inputNomeFornecedor);
+            }
+
+            return tituloValido && origemValida && descricaoValida &&
+                dataValida && gravidadeValida && fornecedorValido;
+        }
+
+        // ==========================================================
+        // LIMPEZA DE ERRO EM TEMPO REAL (funcionalidade extra ao
+        // enunciado, que só pede validação no clique do botão)
+        // Remove a classe "invalido" assim que o usuário corrige o campo,
+        // sem precisar clicar em Registrar novamente. Só remove a classe,
+        // nunca adiciona -- ou seja, não valida enquanto o usuário ainda
+        // está preenchendo, apenas reage quando o campo passa a ser válido.
+        // ==========================================================
+        function limparErroCampoTexto(input) {
+            const divCampo = input.closest('.campo');
+            if (input.value.trim() !== '') {
+                divCampo.classList.remove('invalido');
+            }
+        }
+
+        function limparErroGravidade() {
+            const divCampo = document.querySelector('fieldset.campo');
+            const algumMarcado = Array.from(
+                document.querySelectorAll('input[name="gravidade"]')
+            ).some(radio => radio.checked);
+
+            if (algumMarcado) {
+                divCampo.classList.remove('invalido');
+            }
+        }
+
+        // "input" dispara a cada tecla digitada -- usado em texto/textarea
+        campoTitulo.addEventListener('input', () => limparErroCampoTexto(campoTitulo));
+        campoDescricao.addEventListener('input', () => limparErroCampoTexto(campoDescricao));
+        inputNomeFornecedor.addEventListener('input', () => limparErroCampoTexto(inputNomeFornecedor));
+
+        // "change" dispara quando o valor é confirmado -- usado em select e date
+        campoOrigem.addEventListener('change', () => limparErroCampoTexto(campoOrigem));
+        campoData.addEventListener('change', () => limparErroCampoTexto(campoData));
+
+        document.querySelectorAll('input[name="gravidade"]').forEach(radio => {
+            radio.addEventListener('change', limparErroGravidade);
+        });
+
+        // ==========================================================
+        // REGISTRO NA TABELA (requisito do enunciado)
+        // ==========================================================
+
+        // O <input type="date"> guarda o valor no formato ISO (AAAA-MM-DD).
+        // Esta função converte para o padrão brasileiro (DD/MM/AAAA)
+        // apenas para exibição na tabela.
+        function formatarDataBR(dataISO) {
+            const [ano, mes, dia] = dataISO.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        // Reúne os valores atuais de todos os campos do formulário em
+        // um único objeto.
+        function coletarDados() {
+            const radioMarcado = document.querySelector('input[name="gravidade"]:checked');
+            return {
+                titulo: campoTitulo.value.trim(),
+                origemValor: campoOrigem.value,
+                // .options[selectedIndex].text pega o texto exibido da opção
+                // ("Fornecedor"), não o value interno ("fornecedor")
+                origemTexto: campoOrigem.options[campoOrigem.selectedIndex].text,
+                descricao: campoDescricao.value.trim(),
+                data: campoData.value,
+                gravidade: radioMarcado.value,
+                nomeFornecedor: inputNomeFornecedor.value.trim()
+            };
+        }
+
+        // Monta as duas linhas de um registro:
+        //  - "linha": dados tabelados (Título, Origem, Data, Gravidade)
+        //  - "linhaDetalhe": descrição completa e nome do fornecedor
+        //    (quando houver), sempre visível abaixo da linha principal,
+        //    ocupando as 4 colunas via colspan (funcionalidade extra,
+        //    ver comentário no cabeçalho da tabela no HTML)
+        //
+        // Os elementos são criados com createElement/textContent em vez
+        // de innerHTML: como o conteúdo vem de texto digitado pelo usuário,
+        // textContent garante que ele seja inserido como texto puro, nunca
+        // interpretado como HTML.
+        function criarLinhaTabela(dados) {
+            const classeSeloMap = {
+                'Baixa': 'selo-baixa',
+                'Média': 'selo-media',
+                'Alta': 'selo-alta'
+            };
+
+            const linha = document.createElement('tr');
+            if (dados.gravidade === 'Alta') {
+                linha.classList.add('gravidade-alta');
+            }
+
+            const tdTitulo = document.createElement('td');
+            tdTitulo.textContent = dados.titulo;
+
+            const tdOrigem = document.createElement('td');
+            tdOrigem.textContent = dados.origemTexto;
+
+            const tdData = document.createElement('td');
+            tdData.textContent = formatarDataBR(dados.data);
+
+            const tdGravidade = document.createElement('td');
+            const selo = document.createElement('span');
+            selo.classList.add('selo-gravidade', classeSeloMap[dados.gravidade]);
+            selo.textContent = dados.gravidade;
+            tdGravidade.appendChild(selo);
+
+            linha.append(tdTitulo, tdOrigem, tdData, tdGravidade);
+
+            const linhaDetalhe = document.createElement('tr');
+            linhaDetalhe.classList.add('linha-detalhe');
+
+            const tdConteudo = document.createElement('td');
+            tdConteudo.colSpan = 4;
+
+            if (dados.origemValor === 'fornecedor' && dados.nomeFornecedor !== '') {
+                const pFornecedor = document.createElement('p');
+                const rotulo = document.createElement('strong');
+                rotulo.textContent = 'Fornecedor: ';
+                pFornecedor.appendChild(rotulo);
+                pFornecedor.append(dados.nomeFornecedor);
+                tdConteudo.appendChild(pFornecedor);
+            }
+
+            const pDescricao = document.createElement('p');
+            pDescricao.textContent = dados.descricao;
+            tdConteudo.appendChild(pDescricao);
+
+            linhaDetalhe.appendChild(tdConteudo);
+
+            return [linha, linhaDetalhe];
+        }
+
+        // Remove a linha de "nenhum registro" quando o primeiro registro
+        // real é inserido na tabela.
+        function removerEstadoVazio() {
+            const linhaVazia = document.getElementById('linhaVazia');
+            if (linhaVazia) {
+                linhaVazia.remove();
+            }
+        }
+
+        // Limpa todos os campos do formulário (requisito do enunciado)
+        // e esconde novamente o campo Fornecedor, caso estivesse visível.
+        function limparFormulario() {
+            form.reset();
+            campoFornecedor.classList.add('oculto');
+        }
+
+        // Fluxo completo de registro: coleta os dados, monta as linhas,
+        // insere na tabela (sem recarregar a página) e limpa o formulário.
+        function registrarNaoConformidade() {
+            const dados = coletarDados();
+            const [linha, linhaDetalhe] = criarLinhaTabela(dados);
+            const tabela = document.getElementById('dadosTabela');
+
+            removerEstadoVazio();
+            tabela.appendChild(linha);
+            tabela.appendChild(linhaDetalhe);
+            limparFormulario();
+        }
+
+        // ==========================================================
+        // EVENTO PRINCIPAL: clique no botão Registrar.
+        // Só registra a não conformidade se todos os campos forem válidos.
+        // ==========================================================
+        btnRegistrar.addEventListener('click', function () {
+            const formularioValido = validarFormulario();
+
+            if (formularioValido) {
+                registrarNaoConformidade();
+            }
+        });
+    </script>
+</body>
+
+</html>
